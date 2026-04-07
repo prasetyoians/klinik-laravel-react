@@ -2,11 +2,16 @@ import { Head, router } from '@inertiajs/react';
 import { useState } from 'react';
 import Swal from 'sweetalert2';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPlus, faEdit, faTrash,faEye } from '@fortawesome/free-solid-svg-icons';
+import {
+    faPlus,
+    faEdit,
+    faTrash,
+    faEye,
+    faInfoCircle,
+} from '@fortawesome/free-solid-svg-icons';
 import Select from 'react-select';
 import axios from 'axios';
 import debounce from 'lodash.debounce';
-
 
 export default function Pendaftaran({ pendaftaran, filters }: any) {
     const [showModal, setShowModal] = useState(false);
@@ -20,7 +25,7 @@ export default function Pendaftaran({ pendaftaran, filters }: any) {
 
         try {
             const res = await axios.get('/pendaftaran/selectpasien', {
-                params: { search }
+                params: { search },
             });
 
             const formatted = res.data.map((p: any) => ({
@@ -54,6 +59,20 @@ export default function Pendaftaran({ pendaftaran, filters }: any) {
         return `${year}-${month}-${day}T${hours}:${minutes}`;
     }
 
+    function getNowDate() {
+        const now = new Date();
+
+        const pad = (n: number) => n.toString().padStart(2, '0');
+
+        const year = now.getFullYear();
+        const month = pad(now.getMonth() + 1);
+        const day = pad(now.getDate());
+        const hours = pad(now.getHours());
+        const minutes = pad(now.getMinutes());
+
+        return `${year}-${month}-${day}`;
+    }
+
     function formatDateTime(value: string) {
         const date = new Date(value);
 
@@ -68,9 +87,6 @@ export default function Pendaftaran({ pendaftaran, filters }: any) {
 
         return `${day}-${month}-${year} ${hours}:${minutes}`;
     }
-
-    
-
 
     const [form, setForm] = useState<FormType>({
         pasien_id: null,
@@ -102,7 +118,12 @@ export default function Pendaftaran({ pendaftaran, filters }: any) {
         setShowModal(false);
         setIsEdit(false);
         setSelectedId(null);
-        setForm({ pasien_id: null,tgldaftar:'',keterangan:'', keluhan: ''});
+        setForm({
+            pasien_id: null,
+            tgldaftar: '',
+            keterangan: '',
+            keluhan: '',
+        });
     };
 
     type OptionType = {
@@ -140,7 +161,7 @@ export default function Pendaftaran({ pendaftaran, filters }: any) {
             };
 
             setOptions((prev) => {
-                const exists = prev.find(opt => opt.value === data.pasien_id);
+                const exists = prev.find((opt) => opt.value === data.pasien_id);
                 return exists ? prev : [selectedOption, ...prev];
             });
 
@@ -148,13 +169,12 @@ export default function Pendaftaran({ pendaftaran, filters }: any) {
                 pasien_id: data.pasien_id,
                 tgldaftar: data.tgldaftar,
                 keluhan: data.keluhan,
-                keterangan: data.keterangan
+                keterangan: data.keterangan,
             });
 
             setSelectedId(data.id);
             setIsEdit(true);
             setShowModal(true);
-
         } catch (err) {
             console.error(err);
             Swal.fire('Error', 'Gagal ambil data', 'error');
@@ -169,16 +189,20 @@ export default function Pendaftaran({ pendaftaran, filters }: any) {
             icon: 'warning',
             showCancelButton: true,
             confirmButtonText: 'Ya, hapus!',
-            cancelButtonText: 'Batal'
+            cancelButtonText: 'Batal',
         }).then((result) => {
             if (result.isConfirmed) {
                 router.delete(`/pendaftaran/${id}`, {
                     onSuccess: () => {
-                        Swal.fire('Berhasil!', 'Data berhasil dihapus', 'success');
+                        Swal.fire(
+                            'Berhasil!',
+                            'Data berhasil dihapus',
+                            'success',
+                        );
                     },
                     onError: () => {
                         Swal.fire('Error!', 'Gagal menghapus data', 'error');
-                    }
+                    },
                 });
             }
         });
@@ -193,7 +217,19 @@ export default function Pendaftaran({ pendaftaran, filters }: any) {
                 perPage: pendaftaran.per_page,
                 page: 1,
             },
-            { preserveState: true, replace: true }
+            { preserveState: true, replace: true },
+        );
+    };
+
+    const handleTglDaftarSearch = (e: any) => {
+        router.get(
+            '/pendaftaran',
+            {
+                tgldaftar: e.target.value,
+                perPage: pendaftaran.per_page,
+                page: 1,
+            },
+            { preserveState: true, replace: true },
         );
     };
 
@@ -229,67 +265,90 @@ export default function Pendaftaran({ pendaftaran, filters }: any) {
                 >
                     <div
                         onClick={(e) => e.stopPropagation()}
-                        className="w-full max-w-2xl rounded-lg bg-white p-6 shadow-lg max-h-[90vh] overflow-y-auto"
+                        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-lg bg-white p-6 shadow-lg"
                     >
                         <h2 className="mb-4 text-lg font-bold">
                             {isEdit ? 'Edit Pendaftaran' : 'Tambah Pendaftaran'}
                         </h2>
 
-                        <div className='grid grid-cols-12 gap-4'>
-                            <div className='col-span-6'>
-                                <label className='text-gray-700 text-sm'>Pasien</label>
+                        <div className="grid grid-cols-12 gap-4">
+                            <div className="col-span-6">
+                                <label className="text-sm text-gray-700">
+                                    Pasien
+                                </label>
                                 <Select
                                     options={options}
-                                    value={options.find(opt => opt.value === form.pasien_id) || null}
+                                    value={
+                                        options.find(
+                                            (opt) =>
+                                                opt.value === form.pasien_id,
+                                        ) || null
+                                    }
                                     isLoading={loading}
                                     placeholder="Cari pasien..."
                                     onInputChange={(value) => {
                                         debouncedSearch(value);
                                     }}
                                     onChange={(selected: OptionType | null) =>
-                                        setForm({ ...form, pasien_id: selected?.value || null })
+                                        setForm({
+                                            ...form,
+                                            pasien_id: selected?.value || null,
+                                        })
                                     }
                                 />
                             </div>
-                            <div className='col-span-6'>
-                                <label className='text-gray-700 text-sm'>Tgl. Daftar</label>
+                            <div className="col-span-6">
+                                <label className="text-sm text-gray-700">
+                                    Tgl. Daftar
+                                </label>
                                 <input
-                                    className="mb-2 w-full border px-3 py-2 rounded"
-                                    type='datetime-local'
+                                    className="mb-2 w-full rounded border px-3 py-2"
+                                    type="datetime-local"
                                     value={form.tgldaftar || getNowDateTime()}
                                     onChange={(e) =>
-                                        setForm({ ...form, tgldaftar: e.target.value })
+                                        setForm({
+                                            ...form,
+                                            tgldaftar: e.target.value,
+                                        })
                                     }
                                 />
                             </div>
                         </div>
-                        
-                        <div className='grid grid-cols-12'>
-                            <div className='col-span-12'>
-                                <label className='text-gray-700 text-sm'>Keluhan</label>
+
+                        <div className="grid grid-cols-12">
+                            <div className="col-span-12">
+                                <label className="text-sm text-gray-700">
+                                    Keluhan
+                                </label>
                                 <textarea
-                                    className="mb-2 w-full border px-3 py-2 rounded"
+                                    className="mb-2 w-full rounded border px-3 py-2"
                                     placeholder="Keluhan..."
                                     value={form.keluhan}
                                     onChange={(e) =>
-                                        setForm({ ...form, keluhan: e.target.value })
+                                        setForm({
+                                            ...form,
+                                            keluhan: e.target.value,
+                                        })
                                     }
                                 />
                             </div>
-                            <div className='col-span-12'>
-                                <label className='text-gray-700 text-sm'>Keterangan</label>
+                            <div className="col-span-12">
+                                <label className="text-sm text-gray-700">
+                                    Keterangan
+                                </label>
                                 <textarea
-                                    className="mb-2 w-full border px-3 py-2 rounded"
+                                    className="mb-2 w-full rounded border px-3 py-2"
                                     placeholder="Keterangan..."
                                     value={form.keterangan}
                                     onChange={(e) =>
-                                        setForm({ ...form, keterangan: e.target.value })
+                                        setForm({
+                                            ...form,
+                                            keterangan: e.target.value,
+                                        })
                                     }
                                 />
                             </div>
                         </div>
-                        
-                        
 
                         <div className="mt-4 flex justify-end gap-2">
                             <button
@@ -313,9 +372,24 @@ export default function Pendaftaran({ pendaftaran, filters }: any) {
 
             <div className="p-5 text-xs">
                 {/* ================= HEADER ================= */}
+                <div className="grid grid-cols-12 gap-4">
+                    <div className="col-span-3">
+                        <label htmlFor="tgldaftarsearch">Tgl Daftar</label>
+                        <br />
+                        <input
+                            type="date"
+                            className="border px-3 py-2"
+                            onChange={handleTglDaftarSearch}
+                            defaultValue={getNowDate()}
+                        />
+                    </div>
+                </div>
+                <br />
                 <div className="mb-4 flex items-center justify-between">
-                    <div className='flex items-center-justify-between'>
-                        <label className='text-gray-500 mt-1 mr-2'>Show: </label>
+                    <div className="items-center-justify-between flex">
+                        <label className="mt-1 mr-2 text-gray-500">
+                            Show:{' '}
+                        </label>
                         <select
                             value={pendaftaran.per_page}
                             onChange={(e) =>
@@ -344,14 +418,14 @@ export default function Pendaftaran({ pendaftaran, filters }: any) {
                         />
                         <button
                             onClick={() => {
-                                setIsEdit(false); // ⬅️ penting
-                                setSelectedId(null); // ⬅️ reset id
+                                setIsEdit(false);
+                                setSelectedId(null);
                                 setForm({
                                     pasien_id: null,
                                     keluhan: '',
                                     keterangan: '',
-                                    tgldaftar: getNowDateTime(), 
-                                }); // ⬅️ kosongin form
+                                    tgldaftar: getNowDateTime(),
+                                });
                                 setShowModal(true);
                             }}
                             className="rounded bg-blue-500 px-4 py-2 text-white"
@@ -365,44 +439,71 @@ export default function Pendaftaran({ pendaftaran, filters }: any) {
                 <div className="overflow-hidden rounded-lg border border-gray-300">
                     <table className="w-full border border-gray-300">
                         <thead className="bg-indigo-600 text-white">
-                            <tr >
+                            <tr>
                                 <th className="border px-4 py-2">Tgl Daftar</th>
-                                <th className="border px-4 py-2">Nama Pasien</th>
+                                <th className="border px-4 py-2">
+                                    Nama Pasien
+                                </th>
                                 <th className="border px-4 py-2">Keluhan</th>
                                 <th className="border px-4 py-2">Keterangan</th>
                                 <th className="border px-4 py-2">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {pendaftaran.data.map((p: any) => (
-                                <tr key={p.id}>
-                                    <td className="border px-4 py-2">  {formatDateTime(p.tgldaftar)}</td>
-                                    <td className="border px-4 py-2">{p.nama}</td>
-                                    <td className="border px-4 py-2">{p.keluhan}</td>
-                                    <td className="border px-4 py-2">{p.keterangan}</td>
-                                    <td className="border px-4 py-2">
-                                        <a 
-                                            href="pendaftaran/view"
-                                            className="mr-2 bg-cyan-500 px-3 py-1 text-white rounded"
-                                        >
-                                            <FontAwesomeIcon icon={faEye} />
-                                            
-                                        </a>
-                                        <button
-                                            onClick={() => handleEdit(p.id)}
-                                            className="mr-2 bg-yellow-500 px-3 py-1 text-white rounded"
-                                        >
-                                            <FontAwesomeIcon icon={faEdit} />
-                                        </button>
-                                        <button
-                                            onClick={() => handleDelete(p.id)}
-                                            className="bg-red-500 px-3 py-1 text-white rounded"
-                                        >
-                                            <FontAwesomeIcon icon={faTrash} />
-                                        </button>
+                            {pendaftaran.data.length === 0 ? (
+                                <tr>
+                                    <td
+                                        colSpan={5}
+                                        className="py-4 text-center text-2xs text-gray-500"
+                                    >
+                                       <FontAwesomeIcon icon={faInfoCircle} />
+                                        <i>Belum ada data</i>
                                     </td>
                                 </tr>
-                            ))}
+                            ) : (
+                                pendaftaran.data.map((p: any) => (
+                                    <tr key={p.id}>
+                                        <td className="border px-4 py-2">
+                                            {formatDateTime(p.tgldaftar)}
+                                        </td>
+                                        <td className="border px-4 py-2">
+                                            {p.nama}
+                                        </td>
+                                        <td className="border px-4 py-2">
+                                            {p.keluhan}
+                                        </td>
+                                        <td className="border px-4 py-2">
+                                            {p.keterangan}
+                                        </td>
+                                        <td className="border px-4 py-2">
+                                            <a
+                                                href="pendaftaran/view"
+                                                className="mr-2 rounded bg-cyan-500 px-3 py-1 text-white"
+                                            >
+                                                <FontAwesomeIcon icon={faEye} />
+                                            </a>
+                                            <button
+                                                onClick={() => handleEdit(p.id)}
+                                                className="mr-2 rounded bg-yellow-500 px-3 py-1 text-white"
+                                            >
+                                                <FontAwesomeIcon
+                                                    icon={faEdit}
+                                                />
+                                            </button>
+                                            <button
+                                                onClick={() =>
+                                                    handleDelete(p.id)
+                                                }
+                                                className="rounded bg-red-500 px-3 py-1 text-white"
+                                            >
+                                                <FontAwesomeIcon
+                                                    icon={faTrash}
+                                                />
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))
+                            )}
                         </tbody>
                     </table>
                 </div>
@@ -412,7 +513,11 @@ export default function Pendaftaran({ pendaftaran, filters }: any) {
                     <button
                         disabled={!pendaftaran.prev_page_url}
                         onClick={() =>
-                            router.get(pendaftaran.prev_page_url, {}, { preserveState: true })
+                            router.get(
+                                pendaftaran.prev_page_url,
+                                {},
+                                { preserveState: true },
+                            )
                         }
                         className="border px-3 py-1 disabled:opacity-50"
                     >
@@ -421,7 +526,9 @@ export default function Pendaftaran({ pendaftaran, filters }: any) {
 
                     {generatePages().map((page, i) =>
                         page === '...' ? (
-                            <span key={i} className="px-2">...</span>
+                            <span key={i} className="px-2">
+                                ...
+                            </span>
                         ) : (
                             <button
                                 key={i}
@@ -432,7 +539,7 @@ export default function Pendaftaran({ pendaftaran, filters }: any) {
                                         perPage: pendaftaran.per_page,
                                     })
                                 }
-                                className={`px-3 py-1 border ${
+                                className={`border px-3 py-1 ${
                                     currentPage === page
                                         ? 'bg-blue-500 text-white'
                                         : ''
@@ -440,13 +547,17 @@ export default function Pendaftaran({ pendaftaran, filters }: any) {
                             >
                                 {page}
                             </button>
-                        )
+                        ),
                     )}
 
                     <button
                         disabled={!pendaftaran.next_page_url}
                         onClick={() =>
-                            router.get(pendaftaran.next_page_url, {}, { preserveState: true })
+                            router.get(
+                                pendaftaran.next_page_url,
+                                {},
+                                { preserveState: true },
+                            )
                         }
                         className="border px-3 py-1 disabled:opacity-50"
                     >

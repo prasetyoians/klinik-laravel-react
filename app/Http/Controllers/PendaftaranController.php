@@ -21,9 +21,16 @@ class PendaftaranController extends Controller
             $query->where('pendaftaran.tgldaftar', 'like', '%' . $request->search . '%');
             $query->orWhere('pasien.nama', 'like', '%' . $request->search . '%');
             $query->orWhere('pasien.nobpjs', 'like', '%' . $request->search . '%');
+            $query->orWhere('pendaftaran.keluhan', 'like', '%' . $request->search . '%');
         }
 
-        $pendaftaran = $query->paginate($request->perPage ?? 10)->withQueryString();
+        if ($request->tgldaftar) {
+            $query->whereDate('pendaftaran.tgldaftar', $request->tgldaftar);
+        }else{
+            $query->whereDate('pendaftaran.tgldaftar', date('Y-m-d'));
+        }
+
+        $pendaftaran = $query->orderBy('pendaftaran.id','desc')->paginate($request->perPage ?? 10)->withQueryString();
 
         return Inertia::render('Pendaftaran/index', [
             'pendaftaran' => $pendaftaran,
