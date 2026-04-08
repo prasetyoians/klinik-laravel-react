@@ -29,7 +29,7 @@ export default function Login({
             <Form
                 {...store.form()}
                 resetOnSuccess={['password']}
-                className="flex flex-col gap-6"
+                className="flex flex-col gap-6 border rounded-lg bg-white p-6 shadow-md"
             >
                 {({ processing, errors }) => (
                     <>
@@ -52,15 +52,7 @@ export default function Login({
                             <div className="grid gap-2">
                                 <div className="flex items-center">
                                     <Label htmlFor="password">Password</Label>
-                                    {canResetPassword && (
-                                        <TextLink
-                                            href={request()}
-                                            className="ml-auto text-sm"
-                                            tabIndex={5}
-                                        >
-                                            Forgot password?
-                                        </TextLink>
-                                    )}
+                                    
                                 </div>
                                 <PasswordInput
                                     id="password"
@@ -84,7 +76,7 @@ export default function Login({
 
                             <Button
                                 type="submit"
-                                className="mt-4 w-full"
+                                className="mt-4 w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                                 tabIndex={4}
                                 disabled={processing}
                                 data-test="login-button"
@@ -94,14 +86,7 @@ export default function Login({
                             </Button>
                         </div>
 
-                        {canRegister && (
-                            <div className="text-center text-sm text-muted-foreground">
-                                Don't have an account?{' '}
-                                <TextLink href={register()} tabIndex={5}>
-                                    Sign up
-                                </TextLink>
-                            </div>
-                        )}
+                        
                     </>
                 )}
             </Form>
@@ -116,6 +101,6 @@ export default function Login({
 }
 
 Login.layout = {
-    title: 'Log in to your account',
+    title: 'Login Akun anda',
     description: 'Enter your email and password below to log in',
 };

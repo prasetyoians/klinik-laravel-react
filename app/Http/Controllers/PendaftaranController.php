@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use App\Models\Pendaftaran;
 use App\Models\Pasien;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 
 class PendaftaranController extends Controller
@@ -58,15 +60,34 @@ class PendaftaranController extends Controller
         return response()->json($pasien);
     }
 
-    public function store(Request $request) {
-        $data = $request->validate([
-            'pasien_id' => 'required',
-            'keluhan' => 'required',
-            'keterangan' => 'required',
-            'tgldaftar' => 'required',
-        ]);
+    
+    public function store(Request $request)
+    {
+        Cache::lock('generate-kode-daftar', 5)->block(3, function () use ($request) {
 
-        Pendaftaran::create($data);
+            DB::transaction(function () use ($request) {
+
+                $last = Pendaftaran::latest()
+                    ->lockForUpdate()
+                    ->first();
+
+                $nextId = $last ? $last->id + 1 : 1;
+
+                $kodedaftar = 'DFT' . date('Ymd') . sprintf('%04d', $nextId);
+
+                $data = $request->validate([
+                    'pasien_id' => 'required',
+                    'keluhan' => 'required',
+                    'keterangan' => 'required',
+                    'tgldaftar' => 'required',
+                ]);
+
+                $data['kodedaftar'] = $kodedaftar;
+
+                Pendaftaran::create($data);
+            });
+
+        });
 
         return redirect()->back();
     }

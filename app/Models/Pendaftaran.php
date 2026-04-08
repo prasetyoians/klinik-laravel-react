@@ -10,5 +10,5 @@ class Pendaftaran extends Model
     //
     use SoftDeletes;
     protected $table = "pendaftaran";
-    protected $fillable = ["pasien_id","keluhan","keterangan","tgldaftar","created_at","updated_at","deleted_at",];
+    protected $fillable = ["pasien_id","kodedaftar","keluhan","keterangan","tgldaftar","created_at","updated_at","deleted_at",];
 }

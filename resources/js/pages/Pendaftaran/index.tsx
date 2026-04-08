@@ -2,6 +2,7 @@ import { Head, router } from '@inertiajs/react';
 import { useState } from 'react';
 import Swal from 'sweetalert2';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { Link } from '@inertiajs/react'
 import {
     faPlus,
     faEdit,
@@ -476,12 +477,12 @@ export default function Pendaftaran({ pendaftaran, filters }: any) {
                                             {p.keterangan}
                                         </td>
                                         <td className="border px-4 py-2">
-                                            <a
-                                                href="pendaftaran/view"
+                                            <Link
+                                                href={`/view/${p.id}`}
                                                 className="mr-2 rounded bg-cyan-500 px-3 py-1 text-white"
                                             >
                                                 <FontAwesomeIcon icon={faEye} />
-                                            </a>
+                                            </Link>
                                             <button
                                                 onClick={() => handleEdit(p.id)}
                                                 className="mr-2 rounded bg-yellow-500 px-3 py-1 text-white"
