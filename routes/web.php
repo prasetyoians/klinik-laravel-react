@@ -28,6 +28,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('/pendaftaran/{id}', [PendaftaranController::class, 'destroy'])->name('pendaftaran.destroy');
 
     Route::get('/view/{id}', [ViewController::class, 'index'])->name('view.index');
+    Route::post('/storeVitalSign', [ViewController::class, 'storeVitalSign'])->name('vitalSign.store');
+    Route::get('/editVitalSign/{id}', [ViewController::class, 'editVitalSign'])->name('vitalSign.edit');
         //Route::inertia('dashboard', 'dashboard')->name('dashboard');
 });
 
